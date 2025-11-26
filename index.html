@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Aeromind Medical Box Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --bg-main: #050608;
+      --card-bg: #111318;
+      --card-border: #1f2933;
+      --accent: #19c5ff;
+      --accent-soft: #0b1722;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+      --success: #22c55e;
+      --offline: #f97373;
+      --online: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1420px;
+      padding: 24px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262b33;
+      padding-bottom: 10px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .title-icon {
+      font-size: 26px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-block h1 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #384152;
+      background: #111827;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .last-update {
+      color: var(--text-muted);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #384152;
+      background: #111827;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--offline);
+    }
+
+    .header-dot.online {
+      background: var(--online);
+    }
+
+    .grid-wrapper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 240px;
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #101217, #0b0d11);
+      border-radius: 18px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .card-icon {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .value-main {
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .value-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .value-unit {
+      font-size: 16px;
+      margin-left: 4px;
+      color: var(--accent);
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: var(--text-muted);
+    }
+
+    .status-badge.safe {
+      background: #022c22;
+      color: #6ee7b7;
+      border-color: #0f766e;
+    }
+
+    .status-badge.warn {
+      background: #422006;
+      color: #facc15;
+      border-color: #eab308;
+    }
+
+    .status-badge.danger {
+      background: #450a0a;
+      color: #fecaca;
+      border-color: #f97373;
+    }
+
+    .foot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .range-text {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .simple-line {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #0b1220;
+      overflow: hidden;
+      margin-top: 6px;
+      margin-bottom: 2px;
+    }
+
+    .simple-line-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #0ea5e9);
+      transition: width 0.3s ease;
+    }
+
+    .onoff-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .onoff-text {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .led-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--offline);
+      box-shadow: 0 0 0 1px #4b5563;
+    }
+
+    .led-dot.on {
+      background: var(--online);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+    }
+
+    .small-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px solid #262b33;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .footer span {
+      display: block;
+    }
+
+    @media (max-width: 1200px) {
+      .grid-wrapper {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .grid-wrapper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .top-right {
+        align-self: stretch;
+        justify-content: flex-end;
+      }
+      .grid-wrapper {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="title-icon">💊</div>
+      <div class="title-block">
+        <h1>Aeromind Medical Box Dashboard</h1>
+        <div class="subtitle-row">
+          <div class="pill">Read-only Dashboard</div>
+          <div class="last-update">Last Update: <span id="last-update-text">--:--:--</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="header-status">
+        <div id="header-dot" class="header-dot"></div>
+        <span id="header-status-text">System Offline</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid-wrapper">
+    <!-- Temperature -->
+    <section class="card" id="temp-card">
+      <div>
+        <div class="card-header">
+          <div class="card-icon">🌡️</div>
+          <div class="card-title">Temperature</div>
+          <div class="card-subtitle">Medical box chamber</div>
+        </div>
+        <div class="value-main">
+          <span id="temp-value" class="value-number">--</span>
+          <span class="value-unit">°C</span>
+        </div>
+        <div class="badge-row">
+          <div id="temp-badge" class="status-badge">Safe range 2–8 °C</div>
+        </div>
+      </div>
+      <div>
+        <div class="range-text">Safe Range: 2–8 °C</div>
+        <div class="foot-row">
+          <span class="small-label"></span>
+          <span class="small-label" id="temp-time">--:--:--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Humidity -->
+    <section class="card" id="hum-card">
+      <div>
+        <div class="card-header">
+          <div class="card-icon">💧</div>
+          <div class="card-title">Humidity</div>
+          <div class="card-subtitle">Internal air moisture</div>
+        </div>
+        <div class="value-main">
+          <span id="hum-value" class="value-number">--</span>
+          <span class="value-unit">%</span>
+        </div>
+        <div class="simple-line">
+          <div id="hum-bar" class="simple-line-fill"></div>
+        </div>
+        <div class="small-label">Current Level</div>
+      </div>
+      <div class="foot-row">
+        <span class="small-label">Recommended 40–60 %</span>
+        <span class="small-label" id="hum-time">--:--:--</span>
+      </div>
+    </section>
+
+    <!-- Pressure -->
+    <section class="card" id="press-card">
+      <div>
+        <div class="card-header">
+          <div class="card-icon">🌀</div>
+          <div class="card-title">Pressure</div>
+          <div class="card-subtitle">Atmospheric</div>
+        </div>
+        <div class="value-main">
+          <span id="press-value" class="value-number">--</span>
+          <span class="value-unit">hPa</span>
+        </div>
+        <div class="badge-row">
+          <div class="status-badge" id="press-badge">Stable</div>
+        </div>
+      </div>
+      <div class="foot-row">
+        <span class="small-label">Sea level ≈ 1013 hPa</span>
+        <span class="small-label" id="press-time">--:--:--</span>
+      </div>
+    </section>
+
+    <!-- Cooling System 1 -->
+    <section class="card" id="cool1-card">
+      <div>
+        <div class="card-header">
+          <div class="card-icon">🧊</div>
+          <div class="card-title">Cooling System 1</div>
+          <div class="card-subtitle">Primary module</div>
+        </div>
+        <div class="onoff-row">
+          <div id="cool1-led" class="led-dot"></div>
+          <div id="cool1-text" class="onoff-text">Unknown</div>
+        </div>
+      </div>
+      <div class="foot-row">
+        <span class="small-label">Source: V4</span>
+        <span class="small-label" id="cool1-time">--:--:--</span>
+      </div>
+    </section>
+
+    <!-- System Health -->
+    <section class="card" id="health-card">
+      <div>
+        <div class="card-header">
+          <div class="card-icon">⚡</div>
+          <div class="card-title">System Health</div>
+          <div class="card-subtitle">Blynk device status</div>
+        </div>
+        <div class="badge-row">
+          <div id="health-badge" class="status-badge danger">Offline</div>
+        </div>
+      </div>
+      <div class="foot-row">
+        <span class="small-label">Based on isHardwareConnected</span>
+        <span class="small-label" id="health-time">--:--:--</span>
+      </div>
+    </section>
+
+    <!-- Cooling System 2 -->
+    <section class="card" id="cool2-card">
+      <div>
+        <div class="card-header">
+          <div class="card-icon">🧊</div>
+          <div class="card-title">Cooling System 2</div>
+          <div class="card-subtitle">Secondary module</div>
+        </div>
+        <div class="onoff-row">
+          <div id="cool2-led" class="led-dot"></div>
+          <div id="cool2-text" class="onoff-text">Unknown</div>
+        </div>
+      </div>
+      <div class="foot-row">
+        <span class="small-label">Source: V5</span>
+        <span class="small-label" id="cool2-time">--:--:--</span>
+      </div>
+    </section>
+
+    <!-- Cooling Pump -->
+    <section class="card" id="pump-card">
+      <div>
+        <div class="card-header">
+          <div class="card-icon">💧</div>
+          <div class="card-title">Cooling Pump</div>
+          <div class="card-subtitle">Coolant circulation</div>
+        </div>
+        <div class="onoff-row">
+          <div id="pump-led" class="led-dot"></div>
+          <div id="pump-text" class="onoff-text">Unknown</div>
+        </div>
+      </div>
+      <div class="foot-row">
+        <span class="small-label">Source: V6</span>
+        <span class="small-label" id="pump-time">--:--:--</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Powered by School of Mechatronics Engineering</span>
+    <span>Developed by Team Hawkbyte</span>
+  </footer>
+</div>
+
+<script>
+  const BLYNK_TOKEN = "eBs2ay65iwxH9VVaNQCJLJM3CVWNpXf3";
+  const BASE_URL = "https://blr1.blynk.cloud/external/api";
+
+  function nowTime() {
+    return new Date().toLocaleTimeString();
+  }
+
+  async function getVal(vPin) {
+    const url = `${BASE_URL}/get?token=${BLYNK_TOKEN}&V${vPin}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.text()).trim();
+  }
+
+  async function isConnected() {
+    const url = `${BASE_URL}/isHardwareConnected?token=${BLYNK_TOKEN}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.text()).trim() === "true";
+  }
+
+  function classifyTemp(v) {
+    const n = parseFloat(v);
+    if (isNaN(n)) return {cls:"", text:"No data"};
+    if (n < 1 || n > 9)  return {cls:"danger", text:"Out of range"};
+    if (n < 2 || n > 8)  return {cls:"warn",   text:"Borderline"};
+    return {cls:"safe", text:"Within safe range"};
+  }
+
+  function humidityFill(val) {
+    const n = parseFloat(val);
+    if (isNaN(n)) return 0;
+    let p = Math.max(0, Math.min(100, n));
+    return p;
+  }
+
+  function onOffFromRaw(raw) {
+    if (raw == null) return {txt:"Unknown", on:false};
+    const v = String(raw).trim().toLowerCase();
+    if (v === "1" || v === "on" || v === "true") return {txt:"ON", on:true};
+    if (v === "0" || v === "off" || v === "false") return {txt:"OFF", on:false};
+    return {txt: raw, on:false};
+  }
+
+  async function refresh() {
+    document.getElementById("last-update-text").textContent = nowTime();
+
+    try {
+      const online = await isConnected();
+      const hDot = document.getElementById("header-dot");
+      const hText = document.getElementById("header-status-text");
+      const healthBadge = document.getElementById("health-badge");
+      const healthTime = document.getElementById("health-time");
+
+      if (online) {
+        hDot.classList.add("online");
+        hText.textContent = "System Online";
+        healthBadge.textContent = "Online";
+        healthBadge.classList.remove("danger");
+        healthBadge.classList.add("safe");
+      } else {
+        hDot.classList.remove("online");
+        hText.textContent = "System Offline";
+        healthBadge.textContent = "Offline";
+        healthBadge.classList.remove("safe");
+        healthBadge.classList.add("danger");
+      }
+      healthTime.textContent = nowTime();
+    } catch (e) {
+      console.error("health", e);
+    }
+
+    try {
+      const t = await getVal(0);
+      document.getElementById("temp-value").textContent = t || "--";
+      document.getElementById("temp-time").textContent = nowTime();
+      const cl = classifyTemp(t);
+      const badge = document.getElementById("temp-badge");
+      badge.textContent = cl.text;
+      badge.classList.remove("safe","warn","danger");
+      if (cl.cls) badge.classList.add(cl.cls);
+    } catch (e) {
+      console.error("temp", e);
+    }
+
+    try {
+      const h = await getVal(2);
+      document.getElementById("hum-value").textContent = h || "--";
+      document.getElementById("hum-time").textContent = nowTime();
+      const w = humidityFill(h);
+      document.getElementById("hum-bar").style.width = w + "%";
+    } catch (e) {
+      console.error("hum", e);
+    }
+
+    try {
+      const p = await getVal(1);
+      document.getElementById("press-value").textContent = p || "--";
+      document.getElementById("press-time").textContent = nowTime();
+    } catch (e) {
+      console.error("press", e);
+    }
+
+    try {
+      const c1 = await getVal(4);
+      const s = onOffFromRaw(c1);
+      document.getElementById("cool1-text").textContent = s.txt;
+      document.getElementById("cool1-time").textContent = nowTime();
+      const led = document.getElementById("cool1-led");
+      if (s.on) led.classList.add("on"); else led.classList.remove("on");
+    } catch (e) {
+      console.error("cool1", e);
+    }
+
+    try {
+      const c2 = await getVal(5);
+      const s = onOffFromRaw(c2);
+      document.getElementById("cool2-text").textContent = s.txt;
+      document.getElementById("cool2-time").textContent = nowTime();
+      const led = document.getElementById("cool2-led");
+      if (s.on) led.classList.add("on"); else led.classList.remove("on");
+    } catch (e) {
+      console.error("cool2", e);
+    }
+
+    try {
+      const cp = await getVal(6);
+      const s = onOffFromRaw(cp);
+      document.getElementById("pump-text").textContent = s.txt;
+      document.getElementById("pump-time").textContent = nowTime();
+      const led = document.getElementById("pump-led");
+      if (s.on) led.classList.add("on"); else led.classList.remove("on");
+    } catch (e) {
+      console.error("pump", e);
+    }
+  }
+
+  refresh();
+  setInterval(refresh, 5000);
+</script>
+</body>
+</html>
